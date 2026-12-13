@@ -39,9 +39,11 @@ class FilterEngine:
             return path.name.startswith(".")
 
         try:
-            attributes = path.stat(
-                follow_symlinks=False,
-            ).st_file_attributes
+            attributes = getattr(
+                path.stat(follow_symlinks=False),
+                "st_file_attributes",
+                None,
+            )
         except OSError:
             return False
 

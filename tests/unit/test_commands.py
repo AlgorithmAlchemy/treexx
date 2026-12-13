@@ -288,12 +288,14 @@ def test_du_respects_gitignore_unless_disabled(
         CLIArguments(
             command="du",
             root=tmp_path,
+            show_hidden=True,
         )
     )
     unfiltered = route(
         CLIArguments(
             command="du",
             root=tmp_path,
+            show_hidden=True,
             respect_gitignore=False,
         )
     )

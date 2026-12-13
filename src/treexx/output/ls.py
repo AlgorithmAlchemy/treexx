@@ -1,10 +1,10 @@
 # src/treexx/output/ls.py
 
 import ctypes
-import os
 from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from treexx.core.traversal.models import FileEntry
 from treexx.output.base import OutputFormatter
@@ -59,10 +59,11 @@ def _directory_heading(root: Path) -> str:
 
 
 def _directory_word() -> str:
-    if os.name != "nt":
+    kernel32 = _windows_kernel32()
+    if kernel32 is None:
         return "Directory"
 
-    language = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+    language = kernel32.GetUserDefaultUILanguage()
     primary = int(language) & 0x3FF
     return _DIRECTORY_WORDS.get(primary, "Directory")
 
@@ -171,11 +172,19 @@ def _format_picture(
     return "".join(result)
 
 
-def _locale_picture(info_type: int) -> str | None:
-    if os.name != "nt":
+def _windows_kernel32() -> Any | None:
+    windll = getattr(ctypes, "windll", None)
+    if windll is None:
         return None
 
-    kernel32 = ctypes.windll.kernel32
+    return getattr(windll, "kernel32", None)
+
+
+def _locale_picture(info_type: int) -> str | None:
+    kernel32 = _windows_kernel32()
+    if kernel32 is None:
+        return None
+
     get_locale_info = kernel32.GetLocaleInfoW
     get_locale_info.argtypes = [
         ctypes.c_uint,

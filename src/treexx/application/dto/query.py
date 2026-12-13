@@ -1,4 +1,3 @@
-
 # src/treexx/application/dto/query.py
 
 from dataclasses import dataclass

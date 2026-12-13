@@ -1,4 +1,3 @@
-
 # src/treexx/output/base.py
 
 from abc import ABC, abstractmethod

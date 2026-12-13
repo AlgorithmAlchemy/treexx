@@ -1,4 +1,3 @@
-
 # tests/unit/test_walker.py
 
 import os
@@ -27,10 +26,7 @@ def test_walk_returns_directories_before_files(
         ).walk()
     )
 
-    relative_paths = [
-        entry.relative_path.as_posix()
-        for entry in entries
-    ]
+    relative_paths = [entry.relative_path.as_posix() for entry in entries]
 
     assert relative_paths == [
         "nested",
@@ -68,10 +64,7 @@ def test_walk_sorts_directories_and_files_case_insensitively(
         ).walk()
     )
 
-    relative_paths = [
-        entry.relative_path.as_posix()
-        for entry in entries
-    ]
+    relative_paths = [entry.relative_path.as_posix() for entry in entries]
 
     assert relative_paths == [
         "Alpha",
@@ -100,10 +93,7 @@ def test_walk_returns_correct_entry_types(
         ).walk()
     )
 
-    entry_types = {
-        entry.name: entry.kind
-        for entry in entries
-    }
+    entry_types = {entry.name: entry.kind for entry in entries}
 
     assert entry_types == {
         "directory": EntryType.DIRECTORY,
@@ -141,10 +131,7 @@ def test_walk_does_not_follow_symbolic_links(
         ).walk()
     )
 
-    relative_paths = {
-        entry.relative_path.as_posix()
-        for entry in entries
-    }
+    relative_paths = {entry.relative_path.as_posix() for entry in entries}
 
     assert relative_paths == {"linked"}
 
@@ -193,10 +180,7 @@ def test_walk_excludes_hidden_entries_by_default(
         ).walk()
     )
 
-    relative_paths = {
-        entry.relative_path.as_posix()
-        for entry in entries
-    }
+    relative_paths = {entry.relative_path.as_posix() for entry in entries}
 
     assert relative_paths == {"visible.txt"}
 
@@ -228,10 +212,7 @@ def test_walk_includes_hidden_entries_when_enabled(
         ).walk()
     )
 
-    relative_paths = {
-        entry.relative_path.as_posix()
-        for entry in entries
-    }
+    relative_paths = {entry.relative_path.as_posix() for entry in entries}
 
     assert relative_paths == {
         ".hidden",

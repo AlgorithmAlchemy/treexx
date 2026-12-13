@@ -1,4 +1,3 @@
-
 # src/treexx/output/tree.py
 
 from collections.abc import Iterable
@@ -9,6 +8,9 @@ from treexx.output.base import OutputFormatter
 
 
 class TreeFormatter(OutputFormatter):
+    def __init__(self, root_name: str | None = None) -> None:
+        self._root_name = root_name
+
     def render(self, entries: Iterable[FileEntry]) -> str:
         entry_list = list(entries)
         children: dict[PurePosixPath, list[FileEntry]] = {}
@@ -18,6 +20,11 @@ class TreeFormatter(OutputFormatter):
             children.setdefault(parent, []).append(file_entry)
 
         lines: list[str] = []
+        if self._root_name:
+            label = self._root_name
+            if not label.endswith("/"):
+                label = f"{label}/"
+            lines.append(label)
 
         def render_directory(
             parent: PurePosixPath,
@@ -27,8 +34,10 @@ class TreeFormatter(OutputFormatter):
 
             for index, file_entry in enumerate(directory_entries):
                 is_last = index == len(directory_entries) - 1
-                connector = "└── " if is_last else "├── "
-                extension = "    " if is_last else "│   "
+                connector = (
+                    "\u2514\u2500\u2500 " if is_last else "\u251c\u2500\u2500 "
+                )
+                extension = "    " if is_last else "\u2502   "
 
                 name = file_entry.name
 
@@ -40,9 +49,7 @@ class TreeFormatter(OutputFormatter):
                 lines.append(f"{prefix}{connector}{name}")
 
                 if file_entry.kind is EntryType.DIRECTORY:
-                    child_path = PurePosixPath(
-                        *file_entry.relative_path.parts
-                    )
+                    child_path = PurePosixPath(*file_entry.relative_path.parts)
                     render_directory(child_path, prefix + extension)
 
         render_directory(PurePosixPath(), "")

@@ -1,4 +1,3 @@
-
 # src/treexx/cli/args.py
 
 import argparse
@@ -46,6 +45,31 @@ def _add_common_arguments(
     )
 
 
+_COMMANDS = {"tree", "ls", "find", "du"}
+
+_SLASH_FLAGS = {
+    "f": "--files",
+    "files": "--files",
+    "json": "--json",
+    "hidden": "--hidden",
+    "no-ignore": "--no-ignore",
+}
+
+
+def _normalize_slash_flag(argument: str) -> str:
+    if len(argument) < 2 or not argument.startswith("/"):
+        return argument
+
+    if argument.startswith("//"):
+        return argument
+
+    mapped = _SLASH_FLAGS.get(argument[1:].casefold())
+    if mapped is None:
+        return argument
+
+    return mapped
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="treex",
@@ -79,7 +103,12 @@ def build_parser() -> argparse.ArgumentParser:
         "find",
         help="Find files and directories by name",
     )
-    find_parser.add_argument("pattern")
+    find_parser.add_argument(
+        "pattern",
+        nargs="?",
+        default="*",
+        help="Name pattern to match",
+    )
     _add_common_arguments(find_parser)
 
     du_parser = subparsers.add_parser(
@@ -98,13 +127,12 @@ def parse_args(
 
     if not arguments:
         arguments = ["tree"]
-    elif arguments[0] not in {"tree", "ls", "find", "du"}:
+    elif arguments[0] in {"-h", "--help"}:
+        pass
+    elif arguments[0] not in _COMMANDS:
         arguments.insert(0, "tree")
 
-    arguments = [
-        "--files" if argument == "/f" else argument
-        for argument in arguments
-    ]
+    arguments = [_normalize_slash_flag(argument) for argument in arguments]
 
     namespace = build_parser().parse_args(arguments)
 
@@ -115,7 +143,5 @@ def parse_args(
         show_files=getattr(namespace, "files", False),
         show_hidden=namespace.hidden,
         respect_gitignore=not namespace.no_ignore,
-        output_format=(
-            "json" if namespace.json else "text"
-        ),
+        output_format=("json" if namespace.json else "text"),
     )

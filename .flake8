@@ -1,0 +1,12 @@
+[flake8]
+max-line-length = 79
+extend-exclude =
+    .venv,
+    dist,
+    build,
+    .git
+per-file-ignores =
+    # Box-drawing and locale labels match PowerShell output.
+    src/treexx/output/ls.py:NLE002
+    src/treexx/output/tree.py:NLE002
+    tests/unit/test_commands.py:NLE002

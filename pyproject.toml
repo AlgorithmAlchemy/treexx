@@ -1,18 +1,45 @@
 
 # pyproject.toml
 
-[tool.poetry]
+[project]
 name = "treexx"
 version = "0.1.0"
 description = "Fast and extensible filesystem traversal toolkit"
-authors = ["AlgorithmAlchemy"]
-license = "MIT"
 readme = "README.md"
-packages = [{ include = "treexx", from = "src" }]
+requires-python = ">=3.13"
+license = "MIT"
+authors = [{ name = "AlgorithmAlchemy" }]
+keywords = ["cli", "filesystem", "gitignore", "tree", "directory"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Filesystems",
+    "Topic :: Utilities",
+    "Typing :: Typed",
+]
+dependencies = ["pathspec (>=0.12.1,<0.13.0)"]
 
-[tool.poetry.dependencies]
-python = ">=3.13"
-pathspec = "^0.12.1"
+[project.urls]
+Homepage = "https://github.com/AlgorithmAlchemy/treexx"
+Repository = "https://github.com/AlgorithmAlchemy/treexx"
+Documentation = "https://github.com/AlgorithmAlchemy/treexx#readme"
+
+[project.scripts]
+treex = "treexx.cli.main:main"
+trex = "treexx.cli.main:main"
+
+[tool.poetry]
+packages = [{ include = "treexx", from = "src" }]
+exclude = [
+    "git-history.txt",
+    "git-commits.txt",
+    "git-commit-trailers.txt",
+]
 
 [tool.poetry.group.dev.dependencies]
 pytest = "*"
@@ -28,10 +55,6 @@ pylint = "*"
 flake8 = "*"
 ty = "*"
 gitlint = "*"
-
-[tool.poetry.scripts]
-treex = "treexx.cli.main:main"
-trex = "treexx.cli.main:main"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

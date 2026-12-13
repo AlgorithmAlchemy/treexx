@@ -1,4 +1,3 @@
-
 # src/treexx/core/filtering/engine.py
 
 import os
@@ -15,9 +14,7 @@ class FilterEngine:
         respect_gitignore: bool = True,
         show_hidden: bool = False,
     ) -> None:
-        self._gitignore = (
-            GitIgnore(root) if respect_gitignore else None
-        )
+        self._gitignore = GitIgnore(root) if respect_gitignore else None
         self._show_hidden = show_hidden
 
     def should_include(
@@ -42,9 +39,11 @@ class FilterEngine:
             return path.name.startswith(".")
 
         try:
-            attributes = path.stat(
-                follow_symlinks=False,
-            ).st_file_attributes
+            attributes = getattr(
+                path.stat(follow_symlinks=False),
+                "st_file_attributes",
+                None,
+            )
         except OSError:
             return False
 

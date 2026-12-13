@@ -1,4 +1,3 @@
-
 # src/treexx/core/traversal/walker.py
 
 import os
@@ -29,7 +28,36 @@ class FileWalker:
 
         yield from self._walk(self.root)
 
+    def list_directory(self) -> Iterator[FileEntry]:
+        if not self.root.exists():
+            message = f"Path does not exist: {self.root}"
+            raise FileNotFoundError(message)
+
+        if self.root.is_symlink():
+            yield self._single_entry(EntryType.SYMLINK)
+            return
+
+        if self.root.is_dir():
+            yield from self._scan(self.root)
+            return
+
+        yield self._single_entry(EntryType.FILE)
+
+    def _single_entry(self, kind: EntryType) -> FileEntry:
+        return FileEntry(
+            path=self.root,
+            relative_path=Path(self.root.name),
+            kind=kind,
+        )
+
     def _walk(self, directory: Path) -> Iterator[FileEntry]:
+        for file_entry in self._scan(directory):
+            yield file_entry
+
+            if file_entry.kind is EntryType.DIRECTORY:
+                yield from self._walk(file_entry.path)
+
+    def _scan(self, directory: Path) -> Iterator[FileEntry]:
         try:
             with os.scandir(directory) as entries:
                 scanned_entries = []
@@ -47,9 +75,7 @@ class FileWalker:
                     except OSError:
                         continue
 
-                    scanned_entries.append(
-                        (entry, is_symlink, is_dir)
-                    )
+                    scanned_entries.append((entry, is_symlink, is_dir))
 
         except OSError:
             return
@@ -87,8 +113,6 @@ class FileWalker:
                     relative_path=relative_path,
                     kind=EntryType.DIRECTORY,
                 )
-
-                yield from self._walk(path)
                 continue
 
             yield FileEntry(

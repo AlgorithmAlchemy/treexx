@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 
 from treexx.application.dto.query import TreeQuery
-from treexx.core.traversal.models import FileEntry
+from treexx.core.traversal.models import EntryType, FileEntry
 from treexx.core.traversal.walker import FileWalker
 
 
@@ -20,6 +20,12 @@ class TreeUseCase:
             if (
                 query.max_depth is not None
                 and len(file_entry.relative_path.parts) > query.max_depth
+            ):
+                continue
+
+            if (
+                not query.show_all
+                and file_entry.kind is not EntryType.DIRECTORY
             ):
                 continue
 

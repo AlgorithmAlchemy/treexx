@@ -1,4 +1,3 @@
-
 # src/treexx/core/filtering/gitignore.py
 
 import os

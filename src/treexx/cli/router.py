@@ -1,5 +1,6 @@
-
 # src/treexx/cli/router.py
+
+from pathlib import Path
 
 from treexx.application.dto.query import (
     DiskUsageQuery,
@@ -20,71 +21,80 @@ from treexx.output.tree import TreeFormatter
 
 def route(arguments: CLIArguments) -> str:
     if arguments.command == "tree":
-        query = TreeQuery(
+        tree_query = TreeQuery(
             root=arguments.root,
             show_all=arguments.show_files,
             show_hidden=arguments.show_hidden,
             respect_gitignore=arguments.respect_gitignore,
         )
-        entries = TreeUseCase().execute(query)
+        tree_entries = TreeUseCase().execute(tree_query)
 
-        formatter = (
+        tree_formatter = (
             JsonFormatter()
             if arguments.output_format == "json"
-            else TreeFormatter()
+            else TreeFormatter(
+                root_name=_root_label(arguments.root),
+            )
         )
 
-        return formatter.render(entries)
+        return tree_formatter.render(tree_entries)
 
     if arguments.command == "ls":
-        query = ListQuery(
+        list_query = ListQuery(
             root=arguments.root,
-            show_hidden=arguments.show_hidden,
+            show_hidden=True,
             respect_gitignore=arguments.respect_gitignore,
         )
-        entries = LsUseCase().execute(query)
+        list_entries = LsUseCase().execute(list_query)
 
-        formatter = (
+        list_formatter = (
             JsonFormatter()
             if arguments.output_format == "json"
-            else LsFormatter()
+            else LsFormatter(root=arguments.root)
         )
 
-        return formatter.render(entries)
+        return list_formatter.render(list_entries)
 
     if arguments.command == "find":
-        if arguments.pattern is None:
-            raise ValueError("Find command requires a pattern")
-
-        query = FindQuery(
+        find_query = FindQuery(
             root=arguments.root,
-            pattern=arguments.pattern,
+            pattern=arguments.pattern or "*",
             show_hidden=arguments.show_hidden,
             respect_gitignore=arguments.respect_gitignore,
         )
-        entries = FindUseCase().execute(query)
+        find_entries = FindUseCase().execute(find_query)
 
-        formatter = (
+        find_formatter = (
             JsonFormatter()
             if arguments.output_format == "json"
             else GrepFormatter()
         )
 
-        return formatter.render(entries)
+        return find_formatter.render(find_entries)
 
     if arguments.command == "du":
-        query = DiskUsageQuery(
+        usage_query = DiskUsageQuery(
             root=arguments.root,
             show_hidden=arguments.show_hidden,
             respect_gitignore=arguments.respect_gitignore,
         )
-        total_size = DiskUsageUseCase.execute(query)
+        total_size = DiskUsageUseCase.execute(usage_query)
 
         return _format_size(total_size)
 
-    raise ValueError(
-        f"Unsupported command: {arguments.command}"
-    )
+    raise ValueError(f"Unsupported command: {arguments.command}")
+
+
+def _root_label(root: Path) -> str:
+    resolved = root.expanduser().resolve()
+    if resolved.name:
+        return resolved.name
+
+    anchor = resolved.anchor.rstrip("\\/")
+    if anchor:
+        return anchor
+
+    return str(resolved)
 
 
 def _format_size(size: int) -> str:

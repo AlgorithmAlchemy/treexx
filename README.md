@@ -32,7 +32,7 @@ It provides a unified engine for exploring filesystem structures, discovering fi
 
 Traditional filesystem utilities such as `tree`, `ls`, and `find` are useful for everyday tasks, but they often provide limited control over filtering, output consistency, and machine-readable results.
 
-treexx aims to address these limitations through a reusable architecture that combines filesystem traversal, Git-aware filtering, project inspection, and multiple output strategies.
+treexx aims to address these limitations through a reusable architecture that combines filesystem traversal, Git-aware filtering, and multiple output strategies. Project statistics and metrics remain planned.
 
 The initial focus is a fast and reliable command-line interface with native `.gitignore` support. The architecture is designed to accommodate additional interfaces and integrations, including MCP servers for AI agents and development environments.
 
@@ -40,7 +40,7 @@ The initial focus is a fast and reliable command-line interface with native `.gi
 
 - **Unified engine:** All commands share the same traversal and filtering mechanisms.
 - **Git-aware filtering:** Respect `.gitignore` rules instead of relying exclusively on manually maintained exclusion lists.
-- **Composable architecture:** Separate filesystem traversal, filtering, application workflows, analysis, and output formatting.
+- **Composable architecture:** Separate filesystem traversal, filtering, application workflows, and output formatting. Statistics and metrics remain planned.
 - **Multiple output formats:** Support human-readable terminal output and structured machine-readable data.
 - **Extensibility:** Introduce additional commands and interfaces without duplicating core functionality.
 - **Agent-oriented design:** Make project structure and filesystem information accessible to automated development tools.
@@ -62,7 +62,7 @@ The main goals are:
 
 ## Architecture
 
-treexx follows a layered architecture that separates user interfaces, application workflows, core filesystem operations, analysis, and output formatting.
+treexx follows a layered architecture that separates the CLI, application workflows, core filesystem operations, and output formatting. Statistics and metrics are planned and are not part of this pipeline.
 
 ```text
                          CLI
@@ -80,7 +80,6 @@ treexx follows a layered architecture that separates user interfaces, applicatio
                  |                  |
                  |  tree / ls       |
                  |  find / du       |
-                 |  statistics      |
                  +--------+---------+
                           |
                           v
@@ -99,14 +98,6 @@ treexx follows a layered architecture that separates user interfaces, applicatio
                           v
                  +------------------+
                  |   Filesystem     |
-                 +------------------+
-                          |
-                          v
-                 +------------------+
-                 |     Analysis     |
-                 |                  |
-                 |  Statistics      |
-                 |  Metrics         |
                  +--------+---------+
                           |
                           v
@@ -127,7 +118,7 @@ treexx follows a layered architecture that separates user interfaces, applicatio
 | Traversal | Recursively discovers filesystem entries |
 | Filtering | Applies `.gitignore` and other exclusion rules |
 | Filesystem | Provides access to filesystem entries and metadata |
-| Analysis | Calculates project statistics and structural metrics |
+| Analysis | Planned. Reserved for statistics and metrics; the current commands do not use it |
 | Output | Formats results for terminal and machine consumption |
 
 The core engine is independent of the CLI. This allows future interfaces, such as an MCP server, to reuse the same application workflows and filesystem capabilities without reimplementing traversal or filtering.
@@ -139,7 +130,7 @@ Each layer has a clearly defined responsibility:
 - **CLI** handles user interaction and command-line input.
 - **Application** coordinates the execution of individual use cases.
 - **Core** provides reusable filesystem traversal and filtering mechanisms.
-- **Analysis** derives statistics and structural metrics from collected filesystem data.
+- **Analysis** is a reserved package for planned statistics and metrics. This release does not calculate them.
 - **Output** transforms prepared results into the required presentation format.
 
 The architecture is intentionally kept small. Additional abstractions and components should be introduced only when actual requirements justify them.
@@ -262,11 +253,13 @@ pip install treexx
 The package provides the following command aliases:
 
 ```bash
-treex
+trx
 trex
+treex
+treexx
 ```
 
-Both commands are intended to provide access to the same CLI application.
+All four commands run the same CLI application.
 
 ### Verify installation
 
@@ -320,7 +313,7 @@ treex --json
 
 ## Project structure
 
-The project follows a modular layout that separates filesystem operations, application workflows, analysis, and output rendering.
+The project follows a modular layout that separates filesystem operations, application workflows, and output rendering. The `analysis` package is reserved and empty.
 
 ```text
 treexx/
@@ -331,10 +324,10 @@ treexx/
 ├── src/
 │   └── treexx/
 │       │
-│       ├── analysis/
-│       │   ├── __init__.py              # Analysis package initialization
-│       │   ├── metrics.py               # Project structure metrics and derived measurements
-│       │   └── statistics.py            # Project statistics and quantitative summaries
+│       ├── analysis/                    # Planned and unused in this release
+│       │   ├── __init__.py              # Reserved package marker
+│       │   ├── metrics.py               # Reserved for structural metrics
+│       │   └── statistics.py            # Reserved for project statistics
 │       │
 │       ├── application/
 │       │   ├── dto/
@@ -388,8 +381,11 @@ treexx/
 │   ├── integration/                     # Integration tests for combined components
 │   │
 │   └── unit/
-│       ├── __init__.py                  # Unit test package initialization
-│       └── test_walker.py               # Unit tests for filesystem traversal
+│       ├── application/                 # Use case tests
+│       ├── cli/                         # Argument parsing, routing, and process entry
+│       ├── core/                        # Walker, filtering, and models
+│       ├── output/                      # Formatter tests
+│       └── test_package.py              # Installed package version
 │
 ├── .dockerignore                        # Files and directories excluded from Docker build context
 ├── .gitignore                           # Git tracking exclusion rules
@@ -410,7 +406,7 @@ Additional components may be introduced as the project's functionality grows.
 
 | Package | Responsibility |
 |---|---|
-| `analysis/` | Project statistics and structural metrics |
+| `analysis/` | Planned. Empty package reserved for statistics and metrics |
 | `application/` | Application workflows and coordination |
 | `application/dto/` | Data structures exchanged between application components |
 | `application/use_cases/` | Individual filesystem operations |
@@ -440,10 +436,20 @@ Install dependencies using Poetry:
 poetry install
 ```
 
-Run the test suite:
+Default suite runs unit and integration tests.
+Seeded, performance, and stress suites stay opt-in:
 
 ```bash
 poetry run pytest
+poetry run pytest -m unit
+poetry run pytest -m integration
+poetry run pytest -m "performance or stress or seeded"
+```
+
+Coverage (unit suite):
+
+```bash
+poetry run pytest -m unit --cov=treexx --cov-report=term-missing
 ```
 
 ### Development principles

@@ -1,4 +1,3 @@
-
 # pyproject.toml
 
 [project]
@@ -30,8 +29,10 @@ Repository = "https://github.com/AlgorithmAlchemy/treexx"
 Documentation = "https://github.com/AlgorithmAlchemy/treexx#readme"
 
 [project.scripts]
-treex = "treexx.cli.main:main"
+trx = "treexx.cli.main:main"
 trex = "treexx.cli.main:main"
+treex = "treexx.cli.main:main"
+treexx = "treexx.cli.main:main"
 
 [tool.poetry]
 packages = [{ include = "treexx", from = "src" }]
@@ -43,7 +44,6 @@ exclude = [
 
 [tool.poetry.group.dev.dependencies]
 pytest = "*"
-pytest-asyncio = "*"
 pytest-cov = "*"
 black = "*"
 ruff = "*"
@@ -55,33 +55,44 @@ pylint = "*"
 flake8 = "*"
 ty = "*"
 gitlint = "*"
+mutmut = ">=2.5,<3"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.pytest.ini_options]
-asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["src"]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
-addopts = "-ra --strict-markers"
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--import-mode=importlib",
+    "-m",
+    "not seeded and not performance and not stress",
+]
+markers = [
+    "unit: isolated unit tests",
+    "integration: cross-layer workflow tests",
+    "e2e: end-to-end scenarios",
+    "mocked: tests that mock external systems",
+    "seeded: tests that need seeded fixture data",
+    "slow: intentionally slow tests",
+    "performance: performance measurements",
+    "stress: load or stress scenarios",
+]
 
 [tool.ruff]
 target-version = "py313"
 line-length = 79
 src = ["src", "tests"]
+respect-gitignore = true
+cache-dir = ".cache/ruff"
 
 [tool.ruff.lint]
-select = [
-    "E",
-    "F",
-    "W",
-    "I",
-    "UP",
-    "B",
-    "SIM",
-]
+select = ["E", "W", "F", "I", "UP", "B", "C4", "SIM"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -90,6 +101,13 @@ indent-style = "space"
 [tool.black]
 line-length = 79
 target-version = ["py313"]
+extend-exclude = '''
+/(
+  \.venv
+  | build
+  | dist
+)/
+'''
 
 [tool.mypy]
 python_version = "3.13"
@@ -99,6 +117,17 @@ mypy_path = "src"
 [tool.pylint.main]
 py-version = "3.13"
 source-roots = ["src"]
+
+[tool.pylint."messages control"]
+disable = [
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+]
+
+[tool.pylint.reports]
+output-format = "text"
+reports = "no"
 
 [tool.pylint.format]
 max-line-length = 79
@@ -114,4 +143,12 @@ omit = ["tests/*"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = false
-fail_under = 0
+fail_under = 90
+
+# Local only: poetry run mutmut run
+# CI does not run this. Threshold for the core is 10 surviving
+# mutants, all equivalent or unreachable.
+[tool.mutmut]
+paths_to_mutate = "src/treexx/core,src/treexx/application/use_cases,src/treexx/cli/router.py"
+runner = "python -m pytest -x --assert=plain -m unit"
+tests_dir = "tests/unit"

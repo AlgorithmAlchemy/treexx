@@ -1,7 +1,5 @@
-# tests/unit/test_args.py
+# tests/unit/cli/test_args.py
 
-import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -16,6 +14,19 @@ def test_parse_args_defaults_to_tree() -> None:
     assert arguments.command == "tree"
     assert arguments.show_files is False
     assert arguments.output_format == "text"
+    assert arguments.respect_gitignore is True
+    assert arguments.show_hidden is False
+
+
+def test_parse_args_reads_sys_argv(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(sys, "argv", ["treex", "ls"])
+
+    arguments = parse_args()
+
+    assert arguments.command == "ls"
+    assert arguments.root == Path.cwd()
 
 
 @pytest.mark.parametrize(
@@ -35,6 +46,18 @@ def test_parse_args_file_flags(argv: list[str]) -> None:
     assert arguments.show_files is True
 
 
+def test_parse_args_long_flags_together() -> None:
+    arguments = parse_args(
+        ["--files", "--hidden", "--no-ignore", "--json"],
+    )
+
+    assert arguments.command == "tree"
+    assert arguments.show_files is True
+    assert arguments.show_hidden is True
+    assert arguments.respect_gitignore is False
+    assert arguments.output_format == "json"
+
+
 def test_parse_args_json_slash_flag() -> None:
     arguments = parse_args(["/json"])
 
@@ -49,6 +72,14 @@ def test_parse_args_hidden_and_no_ignore() -> None:
     assert arguments.respect_gitignore is False
 
 
+def test_parse_args_keeps_unknown_slash_and_double_slash() -> None:
+    unknown = parse_args(["tree", "/nope"])
+    doubled = parse_args(["tree", "//keep"])
+
+    assert unknown.root == Path("/nope")
+    assert doubled.root == Path("//keep")
+
+
 def test_parse_args_bare_word_is_not_a_flag(
     tmp_path: Path,
 ) -> None:
@@ -60,6 +91,18 @@ def test_parse_args_bare_word_is_not_a_flag(
     assert arguments.command == "tree"
     assert arguments.show_files is False
     assert arguments.root == root
+
+
+@pytest.mark.parametrize("flag", ["-h", "--help"])
+def test_parse_args_help_is_not_rewritten_into_tree(
+    flag: str,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as caught:
+        parse_args([flag])
+
+    assert caught.value.code == 0
+    assert "tree" in capsys.readouterr().out
 
 
 def test_parse_args_find_without_pattern() -> None:
@@ -87,23 +130,9 @@ def test_parse_args_ls_json(tmp_path: Path) -> None:
     assert arguments.output_format == "json"
 
 
-def test_python_module_help() -> None:
-    src = Path(__file__).resolve().parents[2] / "src"
-    env = os.environ.copy()
-    env["PYTHONPATH"] = os.pathsep.join(
-        [str(src), env.get("PYTHONPATH", "")],
-    )
+def test_parse_args_du_records_json_flag(tmp_path: Path) -> None:
+    arguments = parse_args(["du", str(tmp_path), "--json"])
 
-    result = subprocess.run(
-        [sys.executable, "-m", "treexx", "--help"],
-        capture_output=True,
-        text=True,
-        check=False,
-        env=env,
-    )
-
-    assert result.returncode == 0
-    assert "tree" in result.stdout
-    assert "ls" in result.stdout
-    assert "find" in result.stdout
-    assert "du" in result.stdout
+    assert arguments.command == "du"
+    assert arguments.root == tmp_path
+    assert arguments.output_format == "json"

@@ -90,6 +90,8 @@ htmlcov/
 .hypothesis/
 .coverage_cache/
 cover/
+.mutmut-cache
+mutants/
 
 # -------------------------
 # Type checkers

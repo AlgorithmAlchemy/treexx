@@ -35,6 +35,9 @@ jobs:
       - name: Install dependencies
         run: poetry sync --no-interaction --no-ansi
 
+      - name: Poetry check
+        run: poetry check
+
       - name: Ruff check
         run: poetry run ruff check src tests
 
@@ -71,5 +74,35 @@ jobs:
       - name: Install dependencies
         run: poetry sync --no-interaction --no-ansi
 
-      - name: Run tests
-        run: poetry run pytest --cov=treexx --cov-report=term-missing
+      - name: Run unit tests with coverage
+        run: >
+          poetry run pytest -m unit
+          --cov=treexx
+          --cov-report=term-missing
+
+      - name: Run integration tests
+        run: poetry run pytest -m integration
+
+  powershell:
+    name: PowerShell comparison
+    runs-on: windows-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Install Poetry
+        run: pipx install poetry==2.1.4
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: poetry
+
+      - name: Install dependencies
+        run: poetry sync --no-interaction --no-ansi
+
+      - name: Compare ls with PowerShell
+        run: poetry run pytest tests/integration/test_ls_powershell.py

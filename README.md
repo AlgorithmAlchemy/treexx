@@ -122,18 +122,6 @@ treexx follows a layered architecture that separates the CLI, application workfl
 
 The core engine is independent of the CLI. This allows future interfaces, such as an MCP server, to reuse the same application workflows and filesystem capabilities without reimplementing traversal or filtering.
 
-### Architectural boundaries
-
-Each layer has a clearly defined responsibility:
-
-- **CLI** handles user interaction and command-line input.
-- **Application** coordinates the execution of individual use cases.
-- **Core** provides reusable filesystem traversal and filtering mechanisms.
-- **Analysis** is a reserved package for planned statistics and metrics. This release does not calculate them.
-- **Output** transforms prepared results into the required presentation format.
-
-The architecture is intentionally kept small. Additional abstractions and components should be introduced only when actual requirements justify them.
-
 ## Features
 
 The following table distinguishes the project's intended capabilities from functionality planned for future development.
@@ -231,6 +219,30 @@ The filtering system is designed to support:
 - Additional configurable filtering rules.
 
 The goal is to make filtering consistent across all application workflows rather than implementing separate exclusion logic for each command.
+
+### Choosing ignore files
+
+The default is `.gitignore`. Replace it with another file using
+`--ignore-file`, or repeat the option to combine files in the given order.
+The same filenames are read in subdirectories during traversal. All files
+use Git-style patterns through pathspec, including `!` negation.
+Docker-specific matching semantics are not implemented.
+
+```bash
+treex --ignore-file .dockerignore
+treex tree --ignore-file .gitignore --ignore-file .dockerignore
+treex --list-ignore-files
+treex tree --no-ignore
+```
+
+`--list-ignore-files` lists known files present in the selected root.
+Known names are `.gitignore`, `.dockerignore`, `.ignore`, `.rgignore`,
+`.fdignore`, `.npmignore`, `.eslintignore`, and `.prettierignore`.
+Other filenames can be supplied with `--ignore-file`.
+
+Library queries accept the same selection, for example
+`TreeQuery(root=Path("."), ignore_files=(".dockerignore",))`.
+An empty tuple disables ignore-file matching.
 
 ## Installation
 
@@ -417,55 +429,3 @@ Additional components may be introduced as the project's functionality grows.
 | `tests/fixtures/` | Shared test data and filesystem fixtures |
 | `tests/unit/` | Isolated unit tests |
 | `tests/integration/` | Tests covering interactions between components |
-
-## Development
-
-### Development environment
-
-Clone the repository:
-
-```bash
-git clone https://github.com/AlgorithmAlchemy/treexx.git
-cd treexx
-```
-
-Install dependencies using Poetry:
-
-```bash
-poetry install
-```
-
-Default suite runs unit and integration tests.
-Seeded, performance, and stress suites stay opt-in:
-
-```bash
-poetry run pytest
-poetry run pytest -m unit
-poetry run pytest -m integration
-poetry run pytest -m "performance or stress or seeded"
-```
-
-Coverage (unit suite):
-
-```bash
-poetry run pytest -m unit --cov=treexx --cov-report=term-missing
-```
-
-## Future direction
-
-The architecture is designed to support several possible extensions.
-
-### MCP integration
-
-An MCP server could expose filesystem exploration and project inspection capabilities to AI agents and compatible development environments.
-
-Potential operations include:
-
-- Inspecting project structure.
-- Listing files and directories.
-- Searching for files.
-- Retrieving filesystem metadata.
-- Collecting project statistics.
-- Comparing project snapshots.
-
-The MCP interface would reuse the existing application workflows rather than implementing a separate filesystem engine.

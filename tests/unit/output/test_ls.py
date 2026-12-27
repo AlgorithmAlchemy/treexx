@@ -21,9 +21,7 @@ _EMPTY_ROW = "------                                            notes.txt"
 _FALLBACK_FILE_ROW = (
     "-a----        13.12.2026     21:10              4 notes.txt"
 )
-_FALLBACK_DIR_ROW = (
-    "d-----        13.12.2026     21:10                src"
-)
+_FALLBACK_DIR_ROW = "d-----        13.12.2026     21:10                src"
 _MORNING_ROW = (
     "------ 2026-26-02-2-01-1  00-0-12-12-03-3-04-4 am"
     "              1 notes.txt"
@@ -175,9 +173,7 @@ def test_locale_pictures_format_every_date_and_time_token(
 
     output = LsFormatter().render([morning, afternoon])
 
-    assert output == (
-        f"{_COLUMN_HEADER}\n{_MORNING_ROW}\n{_AFTERNOON_ROW}"
-    )
+    assert output == (f"{_COLUMN_HEADER}\n{_MORNING_ROW}\n{_AFTERNOON_ROW}")
 
 
 def test_missing_kernel32_uses_english_date_fallback(

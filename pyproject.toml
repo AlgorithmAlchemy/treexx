@@ -7,13 +7,13 @@ description = "Fast and extensible filesystem traversal toolkit"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "AlgorithmAlchemy" }]
 keywords = ["cli", "filesystem", "gitignore", "tree", "directory"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.13",
@@ -34,32 +34,33 @@ trex = "treexx.cli.main:main"
 treex = "treexx.cli.main:main"
 treexx = "treexx.cli.main:main"
 
-[tool.poetry]
-packages = [{ include = "treexx", from = "src" }]
-exclude = [
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "black",
+    "ruff",
+    "mypy",
+    "pre-commit",
+    "bandit",
+    "safety",
+    "pylint",
+    "flake8",
+    "ty",
+    "gitlint-core",
+    "mutmut>=2.5,<3",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+source-exclude = [
     "git-history.txt",
     "git-commits.txt",
     "git-commit-trailers.txt",
 ]
-
-[tool.poetry.group.dev.dependencies]
-pytest = "*"
-pytest-cov = "*"
-black = "*"
-ruff = "*"
-mypy = "*"
-pre-commit = "*"
-bandit = "*"
-safety = "*"
-pylint = "*"
-flake8 = "*"
-ty = "*"
-gitlint = "*"
-mutmut = ">=2.5,<3"
-
-[build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
@@ -145,7 +146,7 @@ show_missing = true
 skip_covered = false
 fail_under = 90
 
-# Local only: poetry run mutmut run
+# Local only: uv run mutmut run
 # CI does not run this. Threshold for the core is 10 surviving
 # mutants, all equivalent or unreachable.
 [tool.mutmut]

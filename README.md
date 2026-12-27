@@ -18,8 +18,7 @@
   <a href="LICENSE">License</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#features">Features</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="#roadmap">Roadmap</a>
+  <a href="#architecture">Architecture</a>
 </p>
 
 ---
@@ -452,58 +451,6 @@ Coverage (unit suite):
 poetry run pytest -m unit --cov=treexx --cov-report=term-missing
 ```
 
-### Development principles
-
-The project follows a set of engineering principles intended to keep the codebase maintainable and predictable:
-
-- **KISS:** Keep implementations simple and understandable.
-- **SOLID:** Maintain clear responsibilities and component boundaries.
-- **DRY:** Reuse traversal, filtering, and output mechanisms.
-- **YAGNI:** Implement capabilities when they are needed rather than introducing speculative abstractions.
-- **Separation of concerns:** Keep interfaces independent from core functionality.
-- **Determinism:** Produce predictable results for reproducible workflows.
-- **Testability:** Keep components independently testable and behavior verifiable.
-
-## Roadmap
-
-The roadmap describes the intended development direction. Individual items may change as the project evolves.
-
-### Phase 1 — Core foundation
-
-- [x] Implement reliable filesystem traversal.
-- [x] Define traversal result models.
-- [x] Implement the filtering engine.
-- [x] Add `.gitignore` support.
-- [x] Handle filesystem errors and symbolic links.
-- [x] Establish deterministic traversal behavior.
-
-### Phase 2 — CLI
-
-- [x] Implement command routing.
-- [x] Implement `tree`.
-- [x] Implement `ls`.
-- [x] Implement `find`.
-- [x] Implement `du`.
-- [x] Add JSON output.
-- [x] Ensure consistent command behavior.
-
-### Phase 3 — Project inspection
-
-- [ ] Implement project statistics.
-- [ ] Add file metadata inspection.
-- [ ] Implement filtering diagnostics.
-- [ ] Add configurable exclusion rules.
-- [ ] Introduce structural metrics.
-
-### Phase 4 — Advanced capabilities
-
-- [ ] Project snapshots.
-- [ ] Structural comparison between snapshots.
-- [ ] Extended filesystem analysis.
-- [ ] MCP server integration.
-- [ ] AI-agent-oriented project exploration.
-- [ ] Additional output and integration interfaces.
-
 ## Future direction
 
 The architecture is designed to support several possible extensions.
@@ -522,43 +469,3 @@ Potential operations include:
 - Comparing project snapshots.
 
 The MCP interface would reuse the existing application workflows rather than implementing a separate filesystem engine.
-
-### Project snapshots
-
-Snapshots could make it possible to capture a project's structure at a specific point in time and compare it with a later state.
-
-Potential use cases include:
-
-- Detecting structural changes.
-- Tracking directory and file growth.
-- Comparing project layouts between releases.
-- Identifying unexpected changes.
-- Providing historical context to development tools.
-
-These capabilities are future directions, not commitments to a specific implementation.
-
-## Design philosophy
-
-treexx is built around a straightforward idea:
-
-**Filesystem traversal should be implemented once and reused everywhere.**
-
-Commands, integrations, and output formats should build on the same core capabilities instead of maintaining separate implementations of similar functionality.
-
-The goal is not to create another collection of filesystem commands, but to develop a reusable engine for filesystem exploration and project structure inspection.
-
-The project prioritizes simplicity, predictable behavior, maintainability, and practical extensibility over unnecessary abstraction.
-
-## License
-
-See [LICENSE](LICENSE) for license information and usage terms.
-
----
-
-<p align="center">
-  <strong>treexx</strong>
-</p>
-
-<p align="center">
-  One engine. Multiple interfaces. Structured project intelligence.
-</p>

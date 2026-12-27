@@ -14,6 +14,7 @@ class FindUseCase:
         walker = FileWalker(
             root=query.root,
             respect_gitignore=query.respect_gitignore,
+            ignore_files=query.ignore_files,
             show_hidden=query.show_hidden,
         )
 

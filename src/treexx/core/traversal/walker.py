@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from treexx.core.filtering.engine import FilterEngine
+from treexx.core.filtering.gitignore import DEFAULT_IGNORE_FILES
 from treexx.core.traversal.models import EntryType, FileEntry
 
 
@@ -14,12 +15,14 @@ class FileWalker:
         root: Path,
         respect_gitignore: bool = True,
         show_hidden: bool = False,
+        ignore_files: tuple[str, ...] = DEFAULT_IGNORE_FILES,
     ) -> None:
         self.root = Path(os.path.abspath(root))
         self.filter_engine = FilterEngine(
             root=self.root,
             respect_gitignore=respect_gitignore,
             show_hidden=show_hidden,
+            ignore_files=ignore_files,
         )
 
     def walk(self) -> Iterator[FileEntry]:

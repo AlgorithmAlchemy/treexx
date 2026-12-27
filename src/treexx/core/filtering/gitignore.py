@@ -5,10 +5,30 @@ from pathlib import Path
 
 from pathspec import PathSpec
 
+DEFAULT_IGNORE_FILES = (".gitignore",)
+KNOWN_IGNORE_FILES = (
+    ".gitignore",
+    ".dockerignore",
+    ".ignore",
+    ".rgignore",
+    ".fdignore",
+    ".npmignore",
+    ".eslintignore",
+    ".prettierignore",
+)
+
 
 class GitIgnore:
-    def __init__(self, root: Path) -> None:
+    def __init__(
+        self, root: Path, ignore_files: tuple[str, ...] = DEFAULT_IGNORE_FILES
+    ) -> None:
+        if any(
+            not name or Path(name).name != name or name in {".", ".."}
+            for name in ignore_files
+        ):
+            raise ValueError("Ignore files must be file names")
         self.root = Path(os.path.abspath(root))
+        self.ignore_files = ignore_files
         self._cache: dict[Path, PathSpec | None] = {}
 
     def is_ignored(self, path: Path, is_dir: bool = False) -> bool:
@@ -79,24 +99,27 @@ class GitIgnore:
         if directory in self._cache:
             return self._cache[directory]
 
-        ignore_file = directory / ".gitignore"
-
-        if not ignore_file.is_file():
-            self._cache[directory] = None
-            return None
-
-        try:
-            content = ignore_file.read_text(
-                encoding="utf-8",
-                errors="replace",
-            )
-        except OSError:
+        lines: list[str] = []
+        found = False
+        for name in self.ignore_files:
+            ignore_file = directory / name
+            if not ignore_file.is_file():
+                continue
+            try:
+                content = ignore_file.read_text(
+                    encoding="utf-8", errors="replace"
+                )
+            except OSError:
+                continue
+            found = True
+            lines.extend(content.splitlines())
+        if not found:
             self._cache[directory] = None
             return None
 
         spec = PathSpec.from_lines(
             "gitwildmatch",
-            content.splitlines(),
+            lines,
         )
 
         self._cache[directory] = spec

@@ -6,6 +6,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from treexx.core.filtering.gitignore import (
+    DEFAULT_IGNORE_FILES,
+    KNOWN_IGNORE_FILES,
+)
+
 
 @dataclass(frozen=True, slots=True)
 class CLIArguments:
@@ -16,6 +21,8 @@ class CLIArguments:
     show_hidden: bool = False
     respect_gitignore: bool = True
     output_format: str = "text"
+    ignore_files: tuple[str, ...] = DEFAULT_IGNORE_FILES
+    list_ignore_files: bool = False
 
 
 def _add_common_arguments(
@@ -36,7 +43,19 @@ def _add_common_arguments(
     parser.add_argument(
         "--no-ignore",
         action="store_true",
-        help="Do not respect .gitignore rules",
+        help="Do not apply ignore files",
+    )
+    parser.add_argument(
+        "--ignore-file",
+        action="append",
+        metavar="NAME",
+        help="Replace .gitignore; repeat to combine files. Common names: "
+        + ", ".join(KNOWN_IGNORE_FILES),
+    )
+    parser.add_argument(
+        "--list-ignore-files",
+        action="store_true",
+        help="List known ignore files present in the root directory",
     )
     parser.add_argument(
         "--json",
@@ -144,4 +163,6 @@ def parse_args(
         show_hidden=namespace.hidden,
         respect_gitignore=not namespace.no_ignore,
         output_format=("json" if namespace.json else "text"),
+        ignore_files=tuple(namespace.ignore_file or DEFAULT_IGNORE_FILES),
+        list_ignore_files=namespace.list_ignore_files,
     )

@@ -13,6 +13,7 @@ from treexx.application.use_cases.find import FindUseCase
 from treexx.application.use_cases.ls import LsUseCase
 from treexx.application.use_cases.tree import TreeUseCase
 from treexx.cli.args import CLIArguments
+from treexx.core.filtering.gitignore import KNOWN_IGNORE_FILES
 from treexx.output.grep import GrepFormatter
 from treexx.output.json import JsonFormatter
 from treexx.output.ls import LsFormatter
@@ -20,12 +21,19 @@ from treexx.output.tree import TreeFormatter
 
 
 def route(arguments: CLIArguments) -> str:
+    if arguments.list_ignore_files:
+        return "\n".join(
+            name
+            for name in KNOWN_IGNORE_FILES
+            if (arguments.root / name).is_file()
+        )
     if arguments.command == "tree":
         tree_query = TreeQuery(
             root=arguments.root,
             show_all=arguments.show_files,
             show_hidden=arguments.show_hidden,
             respect_gitignore=arguments.respect_gitignore,
+            ignore_files=arguments.ignore_files,
         )
         tree_entries = TreeUseCase().execute(tree_query)
 
@@ -44,6 +52,7 @@ def route(arguments: CLIArguments) -> str:
             root=arguments.root,
             show_hidden=True,
             respect_gitignore=arguments.respect_gitignore,
+            ignore_files=arguments.ignore_files,
         )
         list_entries = LsUseCase().execute(list_query)
 
@@ -61,6 +70,7 @@ def route(arguments: CLIArguments) -> str:
             pattern=arguments.pattern or "*",
             show_hidden=arguments.show_hidden,
             respect_gitignore=arguments.respect_gitignore,
+            ignore_files=arguments.ignore_files,
         )
         find_entries = FindUseCase().execute(find_query)
 
@@ -77,6 +87,7 @@ def route(arguments: CLIArguments) -> str:
             root=arguments.root,
             show_hidden=arguments.show_hidden,
             respect_gitignore=arguments.respect_gitignore,
+            ignore_files=arguments.ignore_files,
         )
         total_size = DiskUsageUseCase.execute(usage_query)
 

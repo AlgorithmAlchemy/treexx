@@ -4,7 +4,7 @@ import os
 import stat
 from pathlib import Path
 
-from treexx.core.filtering.gitignore import GitIgnore
+from treexx.core.filtering.gitignore import DEFAULT_IGNORE_FILES, GitIgnore
 
 
 class FilterEngine:
@@ -13,8 +13,11 @@ class FilterEngine:
         root: Path,
         respect_gitignore: bool = True,
         show_hidden: bool = False,
+        ignore_files: tuple[str, ...] = DEFAULT_IGNORE_FILES,
     ) -> None:
-        self._gitignore = GitIgnore(root) if respect_gitignore else None
+        self._gitignore = (
+            GitIgnore(root, ignore_files) if respect_gitignore else None
+        )
         self._show_hidden = show_hidden
 
     def should_include(

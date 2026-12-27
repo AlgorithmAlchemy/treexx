@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/AlgorithmAlchemy/treexx">
-    <img src="assets/logo.png" width="225" alt="treexx logo">
+    <img src="https://raw.githubusercontent.com/AlgorithmAlchemy/treexx/main/assets/logo.png" width="225" alt="treexx logo">
   </a>
 </p>
 
@@ -395,7 +395,7 @@ treexx/
 ├── git-history.txt                      # Exported Git repository history
 │
 ├── LICENSE                              # Project license and usage terms
-├── poetry.lock                          # Locked dependency versions
+├── uv.lock                          # Locked dependency versions
 ├── pyproject.toml                       # Package metadata, dependencies, CLI scripts, and tool configuration
 └── README.md                            # Project overview, architecture, usage, and documentation
 ```
@@ -430,26 +430,26 @@ git clone https://github.com/AlgorithmAlchemy/treexx.git
 cd treexx
 ```
 
-Install dependencies using Poetry:
+Install dependencies using uv:
 
 ```bash
-poetry install
+uv sync
 ```
 
 Default suite runs unit and integration tests.
 Seeded, performance, and stress suites stay opt-in:
 
 ```bash
-poetry run pytest
-poetry run pytest -m unit
-poetry run pytest -m integration
-poetry run pytest -m "performance or stress or seeded"
+uv run pytest
+uv run pytest -m unit
+uv run pytest -m integration
+uv run pytest -m "performance or stress or seeded"
 ```
 
 Coverage (unit suite):
 
 ```bash
-poetry run pytest -m unit --cov=treexx --cov-report=term-missing
+uv run pytest -m unit --cov=treexx --cov-report=term-missing
 ```
 
 ### Development principles

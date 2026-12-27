@@ -381,7 +381,7 @@ treexx/
 ├── git-history.txt                      # Экспортированная история Git-репозитория
 │
 ├── LICENSE                              # Лицензия проекта и условия использования
-├── poetry.lock                          # Зафиксированные версии зависимостей
+├── uv.lock                          # Зафиксированные версии зависимостей
 ├── pyproject.toml                       # Метаданные пакета, зависимости, CLI-команды и настройки инструментов
 └── README.md                            # Обзор проекта, архитектура, использование и документация
 ```
@@ -416,26 +416,26 @@ git clone https://github.com/AlgorithmAlchemy/treexx.git
 cd treexx
 ```
 
-Установите зависимости с помощью Poetry:
+Установите зависимости с помощью uv:
 
 ```bash id="5yfcdo"
-poetry install
+uv sync
 ```
 
 По умолчанию запускаются модульные и интеграционные тесты.
 Наборы seeded, performance и stress остаются по запросу:
 
 ```bash
-poetry run pytest
-poetry run pytest -m unit
-poetry run pytest -m integration
-poetry run pytest -m "performance or stress or seeded"
+uv run pytest
+uv run pytest -m unit
+uv run pytest -m integration
+uv run pytest -m "performance or stress or seeded"
 ```
 
 Покрытие (модульные тесты):
 
 ```bash
-poetry run pytest -m unit --cov=treexx --cov-report=term-missing
+uv run pytest -m unit --cov=treexx --cov-report=term-missing
 ```
 
 ### Принципы разработки

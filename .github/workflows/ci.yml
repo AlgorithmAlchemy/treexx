@@ -23,35 +23,36 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
-      - name: Install Poetry
-        run: pipx install poetry==2.1.4
-
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-          cache: poetry
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
 
       - name: Install dependencies
-        run: poetry sync --no-interaction --no-ansi
+        run: uv sync --locked
 
-      - name: Poetry check
-        run: poetry check
+      - name: Check lockfile
+        run: uv lock --check
 
       - name: Ruff check
-        run: poetry run ruff check src tests
+        run: uv run --locked ruff check src tests
 
       - name: Ruff format
-        run: poetry run ruff format --check src tests
+        run: uv run --locked ruff format --check src tests
 
       - name: Flake8
-        run: poetry run flake8 src tests
+        run: uv run --locked flake8 src tests
 
       - name: Mypy
-        run: poetry run mypy src
+        run: uv run --locked mypy src
 
       - name: Ty
-        run: poetry run ty check src
+        run: uv run --locked ty check src
 
   test:
     name: Tests
@@ -62,26 +63,27 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
-      - name: Install Poetry
-        run: pipx install poetry==2.1.4
-
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-          cache: poetry
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
 
       - name: Install dependencies
-        run: poetry sync --no-interaction --no-ansi
+        run: uv sync --locked
 
       - name: Run unit tests with coverage
-        run: >
-          poetry run pytest -m unit
+        run: >-
+          uv run --locked pytest -m unit
           --cov=treexx
           --cov-report=term-missing
 
       - name: Run integration tests
-        run: poetry run pytest -m integration
+        run: uv run --locked pytest -m integration
 
   powershell:
     name: PowerShell comparison
@@ -92,17 +94,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v5
 
-      - name: Install Poetry
-        run: pipx install poetry==2.1.4
-
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-          cache: poetry
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
 
       - name: Install dependencies
-        run: poetry sync --no-interaction --no-ansi
+        run: uv sync --locked
 
       - name: Compare ls with PowerShell
-        run: poetry run pytest tests/integration/test_ls_powershell.py
+        run: uv run --locked pytest tests/integration/test_ls_powershell.py

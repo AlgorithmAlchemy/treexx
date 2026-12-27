@@ -61,66 +61,41 @@ The main goals are:
 
 ## Architecture
 
-treexx follows a layered architecture that separates the CLI, application workflows, core filesystem operations, and output formatting. Statistics and metrics are planned and are not part of this pipeline.
+treexx routes CLI commands through shared use cases to a reusable filesystem
+engine. Formatters present results as tree, list, or JSON output.
 
 ```text
-                         CLI
-                          |
-                          v
-                 +------------------+
-                 |   Query Router   |
-                 +--------+---------+
-                          |
-                          v
-                 +------------------+
-                 |   Application    |
-                 |                  |
-                 |    Use Cases     |
-                 |                  |
-                 |  tree / ls       |
-                 |  find / du       |
-                 +--------+---------+
-                          |
-                          v
-                 +------------------+
-                 |    Core Engine   |
-                 |                  |
-                 | +--------------+ |
-                 | |  Traversal   | |
-                 | +--------------+ |
-                 |                  |
-                 | +--------------+ |
-                 | |  Filtering   | |
-                 | +--------------+ |
-                 +--------+---------+
-                          |
-                          v
-                 +------------------+
-                 |   Filesystem     |
-                 +--------+---------+
-                          |
-                          v
-                 +------------------+
-                 | Output Strategies|
-                 |                  |
-                 | tree / ls / json |
-                 +------------------+
+CLI -> Router -> Use cases (tree / ls / find / du)
+                      |
+                      v
+             Core (traversal + filtering)
+                      |
+                      v
+              Filesystem entries
+                      |
+                      v
+               Output formatters
 ```
 
-### Architectural components
+### Components and responsibilities
 
-| Component | Responsibility |
-|---|---|
-| CLI | Command-line interface and argument parsing |
-| Query Router | Routes commands to application workflows |
-| Application | Coordinates individual use cases |
-| Traversal | Recursively discovers filesystem entries |
-| Filtering | Applies `.gitignore` and other exclusion rules |
-| Filesystem | Provides access to filesystem entries and metadata |
-| Analysis | Planned. Reserved for statistics and metrics; the current commands do not use it |
-| Output | Formats results for terminal and machine consumption |
+| Component | Package | Responsibility |
+|---|---|---|
+| CLI / Router | `cli/` | Parses arguments and routes commands |
+| Application | `application/` | Coordinates workflows and use cases |
+| DTO | `application/dto/` | Defines query data |
+| Use cases | `application/use_cases/` | Implements tree, ls, find, and du |
+| Core | `core/` | Provides filesystem operations |
+| Traversal | `core/traversal/` | Discovers filesystem entries |
+| Filtering | `core/filtering/` | Applies configurable ignore rules |
+| Filesystem | Standard library | Accesses files and metadata |
+| Analysis | `analysis/` | Reserved for planned statistics and metrics |
+| Output | `output/` | Formats results as text or JSON |
+| Fixtures | `tests/fixtures/` | Shared test data |
+| Unit tests | `tests/unit/` | Isolated component tests |
+| Integration tests | `tests/integration/` | Cross-layer workflow tests |
 
-The core engine is independent of the CLI. This allows future interfaces, such as an MCP server, to reuse the same application workflows and filesystem capabilities without reimplementing traversal or filtering.
+The reusable core can also support future interfaces such as an MCP server.
 
 ## Features
 
@@ -412,20 +387,3 @@ treexx/
 ```
 
 Additional components may be introduced as the project's functionality grows.
-
-### Package responsibilities
-
-| Package | Responsibility |
-|---|---|
-| `analysis/` | Planned. Empty package reserved for statistics and metrics |
-| `application/` | Application workflows and coordination |
-| `application/dto/` | Data structures exchanged between application components |
-| `application/use_cases/` | Individual filesystem operations |
-| `cli/` | Command-line interface and routing |
-| `core/` | Core filesystem functionality |
-| `core/traversal/` | Filesystem traversal and entry discovery |
-| `core/filtering/` | Filtering rules and Gitignore processing |
-| `output/` | Result formatting and serialization |
-| `tests/fixtures/` | Shared test data and filesystem fixtures |
-| `tests/unit/` | Isolated unit tests |
-| `tests/integration/` | Tests covering interactions between components |

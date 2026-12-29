@@ -29,6 +29,29 @@ def test_multiple_files_and_nested_rules(tmp_path: Path) -> None:
     assert not rules.is_ignored(nested / "keep.tmp")
 
 
+def test_later_ignore_file_can_restore_a_match(tmp_path: Path) -> None:
+    (tmp_path / ".gitignore").write_text("*.log\n", encoding="utf-8")
+    (tmp_path / ".dockerignore").write_text("!keep.log\n", encoding="utf-8")
+    rules = GitIgnore(tmp_path, (".gitignore", ".dockerignore"))
+    assert rules.is_ignored(tmp_path / "drop.log")
+    assert not rules.is_ignored(tmp_path / "keep.log")
+    reversed_rules = GitIgnore(tmp_path, (".dockerignore", ".gitignore"))
+    assert reversed_rules.is_ignored(tmp_path / "keep.log")
+
+
+@pytest.mark.parametrize("name", ["", ".", "..", "nested/rules"])
+def test_invalid_ignore_file_names_are_rejected(
+    tmp_path: Path, name: str
+) -> None:
+    with pytest.raises(ValueError, match="Ignore files must be file names"):
+        GitIgnore(tmp_path, (name,))
+
+
+def test_empty_ignore_file_selection_disables_matching(tmp_path: Path) -> None:
+    (tmp_path / ".gitignore").write_text("*\n", encoding="utf-8")
+    assert not GitIgnore(tmp_path, ()).is_ignored(tmp_path / "file.txt")
+
+
 def test_cli_and_library_use_selected_files(tmp_path: Path) -> None:
     (tmp_path / ".dockerignore").write_text("drop/\n", encoding="utf-8")
     (tmp_path / "drop").mkdir()

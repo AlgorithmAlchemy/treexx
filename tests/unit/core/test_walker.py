@@ -74,6 +74,8 @@ def test_walk_breaks_casefold_ties_by_original_name(
     tmp_path: Path,
 ) -> None:
     (tmp_path / "b.txt").write_text("b", encoding="utf-8")
+    if (tmp_path / "B.txt").exists():
+        pytest.skip("Filesystem is case insensitive")
     (tmp_path / "B.txt").write_text("B", encoding="utf-8")
 
     assert _walk(tmp_path) == ["B.txt", "b.txt"]
